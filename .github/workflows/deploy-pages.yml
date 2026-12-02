@@ -9,16 +9,14 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: write
 
 concurrency:
-  group: "pages"
+  group: "gh-pages-deploy"
   cancel-in-progress: false
 
 jobs:
-  build:
+  build-and-deploy:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -31,11 +29,9 @@ jobs:
           cache: "pip"
           cache-dependency-path: backend/requirements.txt
 
-      - name: Install backend Python dependencies & refresh live market intelligence
+      - name: Refresh live Taiwan stock & analyst intelligence
         run: |
           pip install -r backend/requirements.txt
-          # On scheduled runs or manual dispatch, scrape fresh live RSS/Yahoo/TWSE data;
-          # on code push, also refresh live data while keeping seeded TWSE fallback if geo-throttled
           python backend/export_static_site_data.py --refresh-live
 
       - name: Setup Node.js 22
@@ -45,25 +41,15 @@ jobs:
           cache: "npm"
           cache-dependency-path: frontend/package-lock.json
 
-      - name: Install frontend dependencies & export static Next.js site
+      - name: Export static Next.js site
         working-directory: frontend
         run: |
           npm ci
           npm run build:pages
           touch out/.nojekyll
 
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
+      - name: Publish to gh-pages branch
+        uses: peaceiris/actions-gh-pages@v4
         with:
-          path: frontend/out
-
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
-    needs: build
-    steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./frontend/out
