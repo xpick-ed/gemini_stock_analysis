@@ -1,0 +1,10 @@
+{
+  "name": "台股智庫 AlphaTW｜分析師・股癌・十年策略回測",
+  "short_name": "台股智庫",
+  "description": "即時整合股癌、頂尖分析師與三大法人飆股共識，內建近十年台股量化策略迴歸回測",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#090d16",
+  "theme_color": "#090d16",
+  "orientation": "portrait-primary"
+}
